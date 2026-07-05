@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.DS_Store
+
+# run_match.py の出力
+replay*.html
+
+# データ/学習の生成物 (repo には含めない)
+episodes_data/
+shards/
+outputs/
+out/

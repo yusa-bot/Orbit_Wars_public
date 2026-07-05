@@ -1,0 +1,84 @@
+# joint13 — 最終提出モデルの学習構成の記録
+#
+# このファイルは再現用の入力ではなく「最終 run が何であったか」の記録。
+# train_bc.py の CLI 引数と対応する。
+
+model:
+  arch: EntityTFNetDual        # 共有trunk + 2P/4P別head (submission/model.py)
+  d_model: 384
+  layers: 6
+  ff: 768
+  heads: 8
+  dropout: 0.1
+  params: 7210388
+
+features:                      # submission/features.py の定数と一致
+  n_enemies: 20
+  n_neutrals: 24
+  n_own: 16
+  global_feat: 45
+  per_target_feat: 39
+  state_dim: 2385
+  mode2p_drop: [eta, factionid]   # 2P では 4P 専用特徴を入力ゼロ化
+
+data:
+  # parse済みシャードを Kaggle Datasets で公開している (train_bc.py --shard-dir で直接読める)
+  source: https://www.kaggle.com/datasets/yusaaihara/ow-bc-lbtop-datasets
+  filter:
+    won_only: true             # 勝ち試合のみ (ローダが won フィールドで自動適用)
+    min_rating: 1400           # 参加プレイヤーのレート下限 (parse 段階で適用)
+  total_turns: 7.19M
+  # チーム(データセット)構成。old/new は同一提出者 (Isaiah) の新旧 sub 世代。
+  # 2P = 全15データセット − audun − hober (13)
+  teams_2p: [old7, new7, jake, boey, dragon, bowwow, tonyk, mjm, ender, flg,
+             3comets, saharan, shunpi]
+  # 4P = 2P からさらに − saharan − 3comets (11)
+  teams_4p: [old7, new7, jake, boey, dragon, bowwow, tonyk, mjm, ender, flg,
+             shunpi]
+  # チーム名 -> 公開データセット内の dir
+  dataset_dirs:
+    old7: tops/old7wl_parts        # 負け試合込みparse。ローダのwon-onlyフィルタで勝ちのみ使用
+    new7: tops/new7_parts
+    jake: tops/jake_parts
+    boey: tops/dl_boey-parsed
+    dragon: tops/dl_dragon-warrior-parsed
+    bowwow: tops/dl_bowwow-parsed
+    tonyk: tops/dl_tonyk-parsed
+    mjm: tops/mjm_parts
+    ender: tops/ender_parts
+    flg: tops/flg_parts
+    3comets: tops/3comets_parts
+    saharan: tops/saharan_parts
+    shunpi: tops/shunpi_parts
+  # データセットには含まれるが最終学習では不使用の dir。
+  # これらの sub はモデル語彙に無いため、混ぜてもローダが警告付きでスキップする。
+  dataset_dirs_unused: [tops/dl_audun-parsed, tops/dl_hober-malloc-parsed,
+                        tops/flgnew_parts]
+  # 使用した全教師 submission (153個) の正確な一覧は
+  # submission/model.py の SUB_EMBED_IDS (checkpoint の埋め込み行順と一体)
+  notes:
+    - 最終runの4Pは saharan / 3comets を除く11チーム構成。データセットの dir は
+      2P/4P 混在のため、完全一致の再現にはこの2チームの4P行の除外が別途必要
+
+train:
+  epochs: 25
+  batch: 1024
+  lr: 3.0e-4
+  warmup_epochs: 3
+  lr_schedule: linear_warmup_cosine_decay
+  grad_clip: 1.0
+  loss: fire_bce_pos_weight + target_ce + amount_ce   # 等重み
+  pos_weight: per-mode auto    # (nofire数/fire数) を mode 別に自動計算
+  amp: true
+  hardware: 1x L4 GPU (Colab), ~13h
+
+result:
+  best_epoch: 21               # 提出 checkpoint (mode別 best)
+  submission_weights:
+    2p: weights/joint13_d384_best_2pbest.pth
+    4p: weights/joint13_d384_best_4pbest.pth
+
+inference:
+  persona_sub_id: 53204000     # 推論時に固定する教師 sub (old7 世代の最強 sub)
+  fire_th: 0.9                 # fire 確率しきい値 (評価スイープで決定)
+  decode: greedy
