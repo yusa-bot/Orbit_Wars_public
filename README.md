@@ -2,7 +2,8 @@
 
 Kaggle コンペ [Orbit Wars](https://www.kaggle.com/competitions/orbit-wars/overview) のソリューションリポジトリです。
 最終順位: **151 / 4,730**。<br>
-Write-up 本文: [Imitation Learning of 13 Teams — a First-Timer's Solution and Lessons](https://www.kaggle.com/competitions/orbit-wars/discussion/719001)
+Write-up 本文: [Imitation Learning of 13 Teams — a First-Timer's Solution and Lessons](https://www.kaggle.com/competitions/orbit-wars/discussion/719001)<br>
+解法に至るまでの実験の全遍歴(何を試し、何が失敗し、何を学んだか): [docs/EXP_SUMMARY.md](docs/EXP_SUMMARY.md)
 
 ![game screenshot](assets/example.png)
 
@@ -95,6 +96,9 @@ BC の上に PPO で RL を試しましたが、手元の計算資源では出�
 │   ├── dataset.py         #   シャード逐次ローダ (won-onlyフィルタ / 語彙外sub除外)
 │   ├── train_bc.py        #   2P/4P joint BC学習ループ
 │   └── configs/joint13.yaml  # 最終runの設定と使用データの記録
+├── docs/
+│   ├── EXP_SUMMARY.md     # 実験の全遍歴 (試行錯誤の過程と教訓)
+│   └── rule_ja.md         # ゲームルールの日本語まとめ
 └── assets/                # README用画像
 ```
 
