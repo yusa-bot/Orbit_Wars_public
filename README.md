@@ -1,7 +1,7 @@
 # Orbit Wars — Imitation Learning of 13 Top Teams
 
 Kaggle コンペ [Orbit Wars](https://www.kaggle.com/competitions/orbit-wars/overview) のソリューションリポジトリです。
-最終順位: **~X / 4,730**。<br>
+最終順位: **151 / 4,730**。<br>
 Write-up 本文: [Imitation Learning of 13 Teams — a First-Timer's Solution and Lessons](https://www.kaggle.com/competitions/orbit-wars/discussion/719001)
 
 ![game screenshot](assets/example.png)
